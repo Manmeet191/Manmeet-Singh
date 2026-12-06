@@ -1,0 +1,6 @@
+{
+  "name": "Mainstreet Web — Fast, Mobile-Friendly Websites for Local Businesses",
+  "description": "Custom, sub-second, mobile-friendly websites built for local businesses. Turn neighborhood searches into phone calls, bookings, and foot traffic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
