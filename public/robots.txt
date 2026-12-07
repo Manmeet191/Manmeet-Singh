@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ais-pre-sq5nmixgrquho532bmgr7v-792457312544.asia-northeast1.run.app/sitemap.xml
+Sitemap: https://mainstreet-web.vercel.app/sitemap.xml
