@@ -144,7 +144,7 @@ export const PHASE = {
 };
 
 /** Cards per helix turn, and the turn's rise in card heights. */
-export const HELIX = { perTurn: 7, slices: 4, pitch: 1.34, tiltZ: -17, tiltX: -9 };
+export const HELIX = { perTurn: 7, slices: 6, pitch: 1.34, tiltZ: -17, tiltX: -9 };
 
 /** Headline lines slide apart: line one right, line two left, by this fraction of the width. */
 export function headline(p: number) {
@@ -156,7 +156,7 @@ export function headline(p: number) {
 export function helix(p: number) {
   const t = seg(p, PHASE.helix[0], PHASE.helix[1]);
   return {
-    rise: easeSine(t) * 0.35 + t * 0.65,
+    rise: easeSine(t) * 0.55 + t * 0.45,
     spin: -0.85 * Math.PI + t * 2.1 * Math.PI,
     t,
   };
@@ -191,11 +191,11 @@ const CSS = [
   ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
   ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
-  ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
+  ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform}",
   ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}",
-  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.005em;text-transform:uppercase}",
+  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.005em;text-transform:uppercase;will-change:transform}",
   ".hrh-ch{display:inline-block}",
-  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:#1c1c1c}",
+  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:#1c1c1c;will-change:transform}",
   ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
   ".hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}",
@@ -208,10 +208,11 @@ const CSS = [
   ".hrh-links span{opacity:.75}",
   ".hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g);padding-bottom:calc(var(--hrh-g) + env(safe-area-inset-bottom,0px))}",
   ".hrh-bio{margin:0;flex:1;min-width:0;max-width:26em;font-size:clamp(14px,1.3vw,19px);font-weight:600;line-height:1.25;letter-spacing:-0.01em}",
-  ".hrh-hint{flex-shrink:0;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
+  ".hrh-hint{flex-shrink:0;background:none;border:0;padding:4px 0;color:inherit;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .2s ease}",
+  ".hrh-hint:hover{opacity:.75}",
   ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none;user-select:none}",
-  ".hrh-card{position:absolute;left:0;top:0;opacity:0;pointer-events:none}",
+  ".hrh-card{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity}",
   ".hrh-card-img{position:relative;overflow:hidden;background:#1c1c1c}",
   ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
   ".hrh-cap{display:flex;justify-content:space-between;padding-top:10px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}",
@@ -533,7 +534,7 @@ export default function HelixRibbonHero({
           const c = k % 2 ? -Math.cos(a) : Math.cos(a);
           if (c < -0.05) continue;
           const b = 0.66 + 0.34 * Math.max(0, c);
-          if (force || Math.abs(b - shade[k]) > 0.015) {
+          if (force || Math.abs(b - shade[k]) > 0.005) {
             shade[k] = b;
             slices[k].style.filter = "brightness(" + b.toFixed(3) + ")";
           }
@@ -630,7 +631,7 @@ export default function HelixRibbonHero({
       } else goal = target();
       if (reduced) cur = goal;
       else {
-        const k = 1 - Math.exp(-dt / (auto ? 40 : 110));
+        const k = 1 - Math.exp(-dt / (auto ? 50 : 145));
         cur += (goal - cur) * k;
         if (Math.abs(goal - cur) < 0.00005) cur = goal;
       }
@@ -698,6 +699,19 @@ export default function HelixRibbonHero({
     ));
   const firstWord = greeting.split(" ")[0];
   const restWords = greeting.slice(firstWord.length);
+
+  const handleScrollDown = () => {
+    const root = rootRef.current;
+    const stage = stageRef.current;
+    if (!root || !stage) return;
+    const rect = root.getBoundingClientRect();
+    const run = Math.max(0, root.offsetHeight - stage.offsetHeight);
+    const destY = Math.max(0, window.scrollY + rect.top + run);
+    window.scrollTo({
+      top: destY,
+      behavior: prefersReduced() ? "auto" : "smooth",
+    });
+  };
 
   return (
     <section
@@ -801,7 +815,14 @@ export default function HelixRibbonHero({
 
         <div ref={footRef} className="hrh-foot">
           <p className="hrh-bio">{bio}</p>
-          <span className="hrh-hint">{scrollHint}</span>
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            className="hrh-hint"
+            aria-label="Scroll past intro"
+          >
+            {scrollHint}
+          </button>
         </div>
 
         <nav className="hrh-nav hrh-fade" aria-label="Main">

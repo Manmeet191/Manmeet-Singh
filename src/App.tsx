@@ -223,7 +223,7 @@ export default function App() {
         {/* Compact Pinned Helix Ribbon Hero Stage */}
         <HelixRibbonHero
           autoPlay
-          screens={2.2}
+          screens={1.15}
           greeting="Hey, I am"
           name="Manmeet"
           portrait="/src/assets/images/hero_mobile_studio_1796318769724.jpg"
