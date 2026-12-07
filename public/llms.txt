@@ -1,0 +1,39 @@
+# Mainstreet
+
+> Mainstreet (founded by Manmeet) builds fast, mobile-friendly websites for local businesses—turning neighborhood searches into phone calls, bookings, and storefront visits.
+
+## Website
+- Canonical URL: https://mainstreet-web.vercel.app/
+- Services Section: https://mainstreet-web.vercel.app/#services
+- Free Booking Section: https://mainstreet-web.vercel.app/#contact
+- Sitemap: https://mainstreet-web.vercel.app/sitemap.xml
+- Robots: https://mainstreet-web.vercel.app/robots.txt
+- Contact Email: singhmanmeet7471@gmail.com
+
+## Core Services
+- **Thumb-First Mobile Layouts**: Tap-to-call phone numbers, business hours, and map directions sized cleanly for smartphones.
+- **Sub-Second 4G Speed**: Lightweight static builds under 250 KB with zero bloated plugins.
+- **Google Business & Maps Sync**: LocalBusiness structured data and neighborhood service pages aligned with Google Maps.
+- **7-Day Launch & Direct Edits**: Live website preview delivered after a 50% milestone deposit, with direct email support for ongoing edits.
+
+## Performance Benchmarks
+- Median Mobile Load: < 0.9s on standard 4G cellular connections
+- Google Speed Score: 99/100 clean static markup
+- Concept to Launch: 7 Days (copywriting, mobile build, and domain setup)
+- Avg. Mobile Call Clicks: +138% measured 90 days after launch
+
+## Industries Served
+- Home & Auto (HVAC, plumbing, electrical, auto repair, remodeling)
+- Food & Retail (bakeries, coffee roasteries, restaurants, florists, local shops)
+- Health & Wellness (dental clinics, veterinary clinics, barber studios, fitness gyms)
+- Other Local Businesses
+
+## Free Booking & Payment Policy
+- Initial consultation booking is **free** (`Free Booking`).
+- Following the initial consultation, a **50% milestone deposit** is required to begin design and development.
+- A **live preview** of the website is shared for review and feedback once the 50% payment is received.
+- The remaining balance is due upon final launch.
+
+## Privacy & Security
+- This website does not store personal data in any database or browser storage and does not use tracking cookies.
+- Submitting the Free Booking form opens the visitor's own email application directly addressed to singhmanmeet7471@gmail.com.
