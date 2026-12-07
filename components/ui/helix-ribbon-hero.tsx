@@ -631,7 +631,7 @@ export default function HelixRibbonHero({
       } else goal = target();
       if (reduced) cur = goal;
       else {
-        const k = 1 - Math.exp(-dt / (auto ? 50 : 145));
+        const k = 1 - Math.exp(-dt / (auto ? 50 : 125));
         cur += (goal - cur) * k;
         if (Math.abs(goal - cur) < 0.00005) cur = goal;
       }
@@ -649,13 +649,70 @@ export default function HelixRibbonHero({
     });
     io.observe(root);
 
+    let isTouching = false;
+    let lastScrollY = window.scrollY;
+    let scrollDir: "down" | "up" = "down";
+    let snapTimer = 0;
+    let ignoreSnapUntil = 0;
+
+    const completeTransition = (dir: "down" | "up") => {
+      if (performance.now() < ignoreSnapUntil) return;
+      const p = target();
+      if (dir === "down" && p > 0.03 && p < 0.98) {
+        const rect = root.getBoundingClientRect();
+        const run = Math.max(0, root.offsetHeight - stage.offsetHeight);
+        const destY = Math.max(0, window.scrollY + rect.top + run);
+        ignoreSnapUntil = performance.now() + 900;
+        window.scrollTo({
+          top: destY,
+          behavior: reduced ? "auto" : "smooth",
+        });
+      } else if (dir === "up" && p > 0.02 && p < 0.92) {
+        const rect = root.getBoundingClientRect();
+        const topY = Math.max(0, window.scrollY + rect.top);
+        ignoreSnapUntil = performance.now() + 900;
+        window.scrollTo({
+          top: topY,
+          behavior: reduced ? "auto" : "smooth",
+        });
+      }
+    };
+
     const onUser = () => stop();
+    const onTouchStart = () => {
+      isTouching = true;
+      window.clearTimeout(snapTimer);
+      stop();
+    };
+    const onTouchEnd = () => {
+      isTouching = false;
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(() => completeTransition(scrollDir), 80);
+    };
+    const onDocumentClick = (event: MouseEvent) => {
+      const targetEl = event.target as HTMLElement | null;
+      if (targetEl?.closest("a[href^='#'], button")) {
+        ignoreSnapUntil = performance.now() + 1400;
+      }
+    };
     const onScroll = () => {
+      const y = window.scrollY;
+      if (y > lastScrollY + 1) scrollDir = "down";
+      else if (y < lastScrollY - 1) scrollDir = "up";
+      lastScrollY = y;
+
       if (auto && Math.abs(target() - 0) > 0.002) stop();
+
+      if (!isTouching && performance.now() >= ignoreSnapUntil) {
+        window.clearTimeout(snapTimer);
+        snapTimer = window.setTimeout(() => completeTransition(scrollDir), 140);
+      }
     };
     window.addEventListener("wheel", onUser, { passive: true });
-    window.addEventListener("touchstart", onUser, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onUser);
+    window.addEventListener("click", onDocumentClick);
     window.addEventListener("scroll", onScroll, { passive: true });
     const ro = new ResizeObserver(() => layout());
     ro.observe(stage);
@@ -666,11 +723,14 @@ export default function HelixRibbonHero({
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(snapTimer);
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("wheel", onUser);
-      window.removeEventListener("touchstart", onUser);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onUser);
+      window.removeEventListener("click", onDocumentClick);
       window.removeEventListener("scroll", onScroll);
     };
   }, [
