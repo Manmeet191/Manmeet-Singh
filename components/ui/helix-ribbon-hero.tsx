@@ -132,12 +132,12 @@ export const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
 /** Scroll windows of the story, 0 to 1 over the pin. */
 export const PHASE = {
-  bio: [0.12, 0.24],
+  bio: [0.1, 0.24],
   split: [0.08, 0.36],
-  helix: [0.02, 0.62],
-  grid: [0.53, 0.63],
-  gridStagger: 0.026,
-  gridScroll: [0.8, 1],
+  helix: [0.02, 0.72],
+  grid: [0.6, 0.72],
+  gridStagger: 0.024,
+  gridScroll: [0.85, 1],
   /** reduced motion: fades in place instead */
   calmOut: [0.04, 0.2],
   calmIn: [0.42, 0.58],
@@ -173,7 +173,7 @@ export function gridScroll(p: number) {
 }
 
 /** Autoplay: play forward, hold on the grid, rewind, rest on the hero, repeat. */
-export const AUTO = { play: 10000, hold: 2400, rewind: 3400, rest: 1600 };
+export const AUTO = { play: 18000, hold: 2800, rewind: 5000, rest: 2000 };
 export function autoProgress(ms: number) {
   const cycle = AUTO.play + AUTO.hold + AUTO.rewind + AUTO.rest;
   const m = ((ms % cycle) + cycle) % cycle;
@@ -264,6 +264,7 @@ export default function HelixRibbonHero({
   const countRef = React.useRef<HTMLDivElement | null>(null);
   const footRef = React.useRef<HTMLDivElement | null>(null);
   const gridRef = React.useRef<HTMLDivElement | null>(null);
+  const glideToRef = React.useRef<((destY: number, durationMs: number) => void) | null>(null);
 
   const ribbon = projects.slice(0, 12).reverse();
   const tiles = projects.slice(0, 6);
@@ -631,7 +632,7 @@ export default function HelixRibbonHero({
       } else goal = target();
       if (reduced) cur = goal;
       else {
-        const k = 1 - Math.exp(-dt / (auto ? 50 : 125));
+        const k = 1 - Math.exp(-dt / (auto ? 70 : 250));
         cur += (goal - cur) * k;
         if (Math.abs(goal - cur) < 0.00005) cur = goal;
       }
@@ -654,34 +655,69 @@ export default function HelixRibbonHero({
     let scrollDir: "down" | "up" = "down";
     let snapTimer = 0;
     let ignoreSnapUntil = 0;
+    let glideRaf = 0;
+
+    const cancelGlide = () => {
+      if (glideRaf) {
+        cancelAnimationFrame(glideRaf);
+        glideRaf = 0;
+      }
+    };
+
+    const glideTo = (destY: number, durationMs: number) => {
+      cancelGlide();
+      auto = false;
+      if (reduced || durationMs <= 0) {
+        window.scrollTo({ top: destY, behavior: "auto" });
+        return;
+      }
+      const startY = window.scrollY;
+      const delta = destY - startY;
+      if (Math.abs(delta) < 2) return;
+      ignoreSnapUntil = performance.now() + durationMs + 200;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = clamp01((now - t0) / durationMs);
+        const eased = easeSine(t);
+        window.scrollTo({
+          top: startY + delta * eased,
+          behavior: "instant" as ScrollBehavior,
+        });
+        if (t < 1) {
+          glideRaf = requestAnimationFrame(step);
+        } else {
+          glideRaf = 0;
+        }
+      };
+      glideRaf = requestAnimationFrame(step);
+    };
+    glideToRef.current = glideTo;
 
     const completeTransition = (dir: "down" | "up") => {
       if (performance.now() < ignoreSnapUntil) return;
       const p = target();
-      if (dir === "down" && p > 0.03 && p < 0.98) {
+      if (dir === "down" && p > 0.015 && p < 0.99) {
         const rect = root.getBoundingClientRect();
         const run = Math.max(0, root.offsetHeight - stage.offsetHeight);
         const destY = Math.max(0, window.scrollY + rect.top + run);
-        ignoreSnapUntil = performance.now() + 900;
-        window.scrollTo({
-          top: destY,
-          behavior: reduced ? "auto" : "smooth",
-        });
-      } else if (dir === "up" && p > 0.02 && p < 0.92) {
+        const duration = Math.round(Math.max(2400, (1 - p) * 4400));
+        glideTo(destY, duration);
+      } else if (dir === "up" && p > 0.01 && p < 0.95) {
         const rect = root.getBoundingClientRect();
         const topY = Math.max(0, window.scrollY + rect.top);
-        ignoreSnapUntil = performance.now() + 900;
-        window.scrollTo({
-          top: topY,
-          behavior: reduced ? "auto" : "smooth",
-        });
+        const duration = Math.round(Math.max(2000, p * 3600));
+        glideTo(topY, duration);
       }
     };
 
-    const onUser = () => stop();
+    const onUser = () => {
+      cancelGlide();
+      stop();
+    };
     const onTouchStart = () => {
       isTouching = true;
       window.clearTimeout(snapTimer);
+      cancelGlide();
       stop();
     };
     const onTouchEnd = () => {
@@ -691,7 +727,8 @@ export default function HelixRibbonHero({
     };
     const onDocumentClick = (event: MouseEvent) => {
       const targetEl = event.target as HTMLElement | null;
-      if (targetEl?.closest("a[href^='#'], button")) {
+      if (targetEl?.closest("a[href^='#'], button:not(.hrh-hint)")) {
+        cancelGlide();
         ignoreSnapUntil = performance.now() + 1400;
       }
     };
@@ -703,7 +740,7 @@ export default function HelixRibbonHero({
 
       if (auto && Math.abs(target() - 0) > 0.002) stop();
 
-      if (!isTouching && performance.now() >= ignoreSnapUntil) {
+      if (!isTouching && !glideRaf && performance.now() >= ignoreSnapUntil) {
         window.clearTimeout(snapTimer);
         snapTimer = window.setTimeout(() => completeTransition(scrollDir), 140);
       }
@@ -723,6 +760,8 @@ export default function HelixRibbonHero({
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      cancelGlide();
+      glideToRef.current = null;
       window.clearTimeout(snapTimer);
       ro.disconnect();
       io.disconnect();
@@ -767,10 +806,14 @@ export default function HelixRibbonHero({
     const rect = root.getBoundingClientRect();
     const run = Math.max(0, root.offsetHeight - stage.offsetHeight);
     const destY = Math.max(0, window.scrollY + rect.top + run);
-    window.scrollTo({
-      top: destY,
-      behavior: prefersReduced() ? "auto" : "smooth",
-    });
+    if (glideToRef.current) {
+      glideToRef.current(destY, 4400);
+    } else {
+      window.scrollTo({
+        top: destY,
+        behavior: prefersReduced() ? "auto" : "smooth",
+      });
+    }
   };
 
   return (
